@@ -1,0 +1,62 @@
+import csv
+def read_existing_data(filename):
+    data = []
+    with open(filename, "r", newline="") as file:
+        reader = csv.reader(file)
+        next(reader)
+        for row in reader:
+            if row:
+                data.append(row)
+    return data
+
+
+def write_data_to_csv(filename, header, data):
+    with open(filename, "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(header)
+        writer.writerows(data)
+
+
+
+def match(person):
+    file_name = "sample_job_data.csv"
+    job_data = read_existing_data(file_name)
+
+    match = []
+    for job in job_data:
+        if job[0] == person[0]:
+            if job[6] == "True":
+                match.append(job)
+    match_d = {}
+    for i in match:
+        match_d[match.index(i)] = i 
+    for i in match_d:
+        print(str(i) + ".", match_d[i])
+
+
+    while True:
+        choice1 = input("do you want to choose a job?:")
+        if choice1 == "y":
+            choice2 = int(input("enter job index:"))
+            for job in job_data:
+                if job == match[choice2]:
+                    job[6] = "False"
+            header = ["sphere", "job_title", "part time or full time", "salary", "degree", "experience", "availability", "id"]
+            write_data_to_csv(file_name, header, job_data)
+
+            match[choice2].append(person[7])
+            exist_matches = read_existing_data("match.csv")
+            exist_matches.append(match[choice2])
+            match_head = ["sphere", "job_title", "part time or full time", "salary", "degree", "experience", "availability", "id", "username"]
+            write_data_to_csv("match.csv", match_head, exist_matches)
+            print("you chose a job!")
+
+            break
+        elif choice1 == "n":
+            print("no job chosen")
+            break
+        else:
+            print("type y or n")
+
+
+
